@@ -21,33 +21,27 @@ Python-бот на [aiogram 3](https://docs.aiogram.dev/). Карты Таро �
 
 OpenRouter часто пишет «регистрация через эту сеть запрещена» при VPN/RU IP. **Не нужен.** Возьмите один из вариантов ниже.
 
-#### Вариант A — Ollama Cloud (удобно, если уже есть ключ на ollama.com)
+#### Вариант A — локальная Ollama (бесплатно, рекомендуется)
 
-1. Ключ: [ollama.com](https://ollama.com) → Settings → API keys
-2. В файле **`.env`** (не `.env.example`!):
+Облачный `ollama.com/v1` **платный** (ошибка 402). Бесплатно — модель на вашем Mac:
 
-```env
-LLM_BASE_URL=https://ollama.com/v1
-LLM_API_KEY=ваш_ключ_ollama
-LLM_MODEL=deepseek-v4.1-flash
-```
-
-`LLM_MODEL` — **имя модели**, например `deepseek-v4.1-flash` или `gemma4:31b`. Слово `Ollama` туда писать нельзя.
-
-#### Вариант B — локальный Ollama на ПК (бесплатно)
-
-1. Установите [Ollama](https://ollama.com) → `ollama pull qwen2.5:7b`
-2. В `.env`:
+1. Установите [Ollama](https://ollama.com/download) и откройте приложение
+2. В терминале:
+   ```bash
+   ollama pull qwen2.5:3b
+   # при ≥16 ГБ RAM можно: ollama pull qwen2.5:7b
+   ```
+3. В **`.env`**:
 
 ```env
 LLM_BASE_URL=http://127.0.0.1:11434/v1
 LLM_API_KEY=ollama
-LLM_MODEL=qwen2.5:7b
+LLM_MODEL=qwen2.5:3b
 ```
 
-#### Вариант C — официальный DeepSeek
+#### Вариант B — DeepSeek API (очень дёшево, не бесплатно)
 
-[platform.deepseek.com](https://platform.deepseek.com) → API key, затем:
+[platform.deepseek.com](https://platform.deepseek.com) → ключ:
 
 ```env
 LLM_BASE_URL=https://api.deepseek.com
@@ -55,12 +49,11 @@ LLM_API_KEY=sk-...
 LLM_MODEL=deepseek-chat
 ```
 
-| Провайдер | URL | Из РФ |
-|-----------|-----|-------|
-| Ollama Cloud | `https://ollama.com/v1` | обычно да |
-| Ollama локально | `http://127.0.0.1:11434/v1` | да, бесплатно |
-| DeepSeek | `https://api.deepseek.com` | обычно да |
-| OpenRouter | `https://openrouter.ai/api/v1` | часто блок VPN/RU |
+| Провайдер | URL | Цена |
+|-----------|-----|------|
+| Ollama **локально** | `http://127.0.0.1:11434/v1` | бесплатно |
+| Ollama Cloud | `https://ollama.com/v1` | платно (кредиты/подписка) |
+| DeepSeek API | `https://api.deepseek.com` | очень дёшево |
 
 ### 3. Установка и запуск
 
