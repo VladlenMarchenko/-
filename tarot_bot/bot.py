@@ -10,6 +10,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 from config import load_config
 from handlers import router
 from llm import LLMClient, RateLimiter
+from memory import Journal
 
 logging.basicConfig(
     level=logging.INFO,
@@ -27,7 +28,7 @@ async def main() -> None:
     if not config.llm_api_key and not local_llm:
         raise SystemExit(
             "Задайте LLM_API_KEY в .env.\n"
-            "Из РФ удобнее: DeepSeek (platform.deepseek.com) или локальный Ollama — см. README."
+            "Бесплатно: локальная Ollama — см. README."
         )
 
     bot = Bot(token=config.bot_token)
@@ -37,10 +38,11 @@ async def main() -> None:
     dp["limiter"] = RateLimiter(
         config.rate_limit_requests, config.rate_limit_window, config.admin_ids
     )
+    dp["journal"] = Journal()
     dp.include_router(router)
 
     log.info(
-        "Старт бота. LLM: %s @ %s",
+        "Lumina Tarot online. LLM: %s @ %s",
         ", ".join(config.llm_models),
         config.llm_base_url,
     )
