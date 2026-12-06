@@ -1,0 +1,8 @@
+aiogram>=3.13,<4
+openai>=1.50
+ephem>=4.1
+Pillow>=10.0
+python-dotenv>=1.0
+tzdata
+pytest
+pytest-asyncio
