@@ -22,6 +22,7 @@ from keyboards import (
 from llm import LLMClient, RateLimiter, followup_prompt, natal_prompt, split_message, tarot_prompt
 from meanings import card_emoji, meaning, meaning_block
 from memory import Journal
+from photos import send_spread_photos
 from ritual import SHUFFLE_FRAMES, format_reading_html, moon_line, offline_interpretation
 from tarot import DECK, SPREADS, DrawnCard, draw, draw_one, format_cards
 
@@ -234,6 +235,7 @@ async def _run_tarot(
     await _ritual_pause(message)
     cards = draw(spread, config.reversed_chance)
     cards_block = format_cards(cards)
+    await send_spread_photos(message, spread, cards, question)
     await message.answer(
         format_reading_html(spread, cards, question),
         parse_mode="HTML",
@@ -369,6 +371,7 @@ async def _run_daily(
     card = draw_one(config.reversed_chance)
     streak, _ = journal.save_daily(user_id, card.name, card.reversed)
     spread = SPREADS["day"]
+    await send_spread_photos(message, spread, [card])
     await message.answer(
         format_reading_html(spread, [card])
         + f"\n\n🔥 Стрик: <b>{streak}</b> дн. подряд",
@@ -442,6 +445,14 @@ async def lexicon_lookup(message: Message, state: FSMContext) -> None:
             reply_markup=main_menu(),
         )
         return
+    from aiogram.types import BufferedInputFile
+    from cards_art import card_png_bytes
+
+    preview = DrawnCard("Справочник", match, rev)
+    await message.answer_photo(
+        BufferedInputFile(card_png_bytes(preview), filename=f"{match}.png"),
+        caption=f"{match} ({'перевёрнутая' if rev else 'прямая'})",
+    )
     await message.answer(
         f"{card_emoji(match)} <b>{escape(match)}</b>\n"
         f"<b>Прямая:</b> {escape(meaning(match, False))}\n"

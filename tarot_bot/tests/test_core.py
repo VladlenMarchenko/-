@@ -79,3 +79,14 @@ def test_rate_limiter():
 def test_split_message():
     parts = split_message("абзац\n\n" * 40, limit=100)
     assert all(len(p) <= 100 for p in parts)
+
+
+def test_card_images():
+    from cards_art import card_png_bytes, collage_png_bytes
+
+    cards = draw(SPREADS["three"], rng=random.Random(3))
+    one = card_png_bytes(cards[0])
+    many = collage_png_bytes(cards)
+    assert one[:8] == b"\x89PNG\r\n\x1a\n"
+    assert many[:8] == b"\x89PNG\r\n\x1a\n"
+    assert len(many) > len(one)
