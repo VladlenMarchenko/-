@@ -37,14 +37,14 @@ class Config:
 
 def load_config() -> Config:
     models = tuple(
-        m.strip() for m in os.getenv("LLM_MODEL", "openrouter/free").split(",") if m.strip()
+        m.strip() for m in os.getenv("LLM_MODEL", "deepseek-chat").split(",") if m.strip()
     )
     admins = frozenset(
         int(x) for x in os.getenv("ADMIN_IDS", "").replace(" ", "").split(",") if x.isdigit()
     )
     return Config(
         bot_token=os.getenv("TELEGRAM_BOT_TOKEN", ""),
-        llm_base_url=os.getenv("LLM_BASE_URL", "https://openrouter.ai/api/v1"),
+        llm_base_url=os.getenv("LLM_BASE_URL", "https://api.deepseek.com"),
         llm_api_key=os.getenv("LLM_API_KEY", ""),
         llm_models=models,
         llm_timeout=_float("LLM_TIMEOUT", 120),

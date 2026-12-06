@@ -39,8 +39,10 @@ class RateLimiter:
 class LLMClient:
     def __init__(self, config: Config):
         self.config = config
+        # Для Ollama/локальных OpenAI-совместимых серверов ключ не нужен —
+        # SDK всё равно требует непустую строку.
         self.client = AsyncOpenAI(
-            api_key=config.llm_api_key or "missing",
+            api_key=config.llm_api_key or "local-no-key",
             base_url=config.llm_base_url,
             timeout=config.llm_timeout,
         )

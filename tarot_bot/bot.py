@@ -21,8 +21,12 @@ async def main() -> None:
     config = load_config()
     if not config.bot_token:
         raise SystemExit("Задайте TELEGRAM_BOT_TOKEN в файле .env (см. .env.example)")
-    if not config.llm_api_key:
-        raise SystemExit("Задайте LLM_API_KEY в файле .env (см. .env.example)")
+    local_llm = "127.0.0.1" in config.llm_base_url or "localhost" in config.llm_base_url
+    if not config.llm_api_key and not local_llm:
+        raise SystemExit(
+            "Задайте LLM_API_KEY в .env.\n"
+            "Из РФ удобнее: DeepSeek (platform.deepseek.com) или локальный Ollama — см. README."
+        )
 
     bot = Bot(token=config.bot_token)
     dp = Dispatcher(storage=MemoryStorage())

@@ -1,6 +1,6 @@
 # Telegram-бот: Таро + натальные карты
 
-Python-бот на [aiogram 3](https://docs.aiogram.dev/). Карты Таро вытягиваются локально, натальная карта считается через `ephem`, интерпретацию делает любая OpenAI-совместимая модель (по умолчанию бесплатный роутер [OpenRouter](https://openrouter.ai/) — можно указать бесплатный DeepSeek, если он есть в каталоге).
+Python-бот на [aiogram 3](https://docs.aiogram.dev/). Карты Таро вытягиваются локально, натальная карта считается через `ephem`, интерпретацию делает любая OpenAI-совместимая модель (по умолчанию [DeepSeek](https://platform.deepseek.com) — удобно из РФ).
 
 ## Что умеет
 
@@ -12,23 +12,51 @@ Python-бот на [aiogram 3](https://docs.aiogram.dev/). Карты Таро �
 
 ### 1. Токен Telegram
 
-1. Откройте [@BotFather](https://t.me/BotFather) → `/newbot`
-2. Скопируйте токен вида `123456:ABC...`
+1. [@BotFather](https://t.me/BotFather) → `/newbot` (или `/token` / `/revoke` для существующего)
+2. Скопируйте токен **только в локальный файл `.env`**, никому не отправляйте
 
-### 2. Ключ ИИ (бесплатный вариант — OpenRouter)
+Если токен уже светился в чате/на сайте — сразу сделайте `/revoke` в BotFather и возьмите новый.
 
-1. Зарегистрируйтесь на [openrouter.ai](https://openrouter.ai/)
-2. Создайте ключ: [openrouter.ai/keys](https://openrouter.ai/keys)
-3. Модель по умолчанию: `openrouter/free` (сам выбирает доступную бесплатную)
-4. Если в [каталоге](https://openrouter.ai/models?q=deepseek%20free) есть бесплатный DeepSeek — укажите его id, например `deepseek/deepseek-chat-v3-0324:free`
+### 2. Ключ ИИ — что делать из России
 
-Альтернативы (раскомментируйте в `.env`):
+OpenRouter часто пишет «регистрация через эту сеть запрещена» при VPN/RU IP. **Не нужен.** Возьмите один из вариантов ниже.
 
-| Провайдер | Базовый URL | Где взять ключ |
-|-----------|-------------|----------------|
-| OpenRouter (бесплатные модели) | `https://openrouter.ai/api/v1` | [keys](https://openrouter.ai/keys) |
-| DeepSeek официальный (очень дешёвый) | `https://api.deepseek.com` | [platform.deepseek.com](https://platform.deepseek.com) |
-| Groq (есть DeepSeek-дистиллы, бесплатный лимит) | `https://api.groq.com/openai/v1` | [console.groq.com](https://console.groq.com) |
+#### Вариант A — DeepSeek (рекомендуется)
+
+1. Откройте [platform.deepseek.com](https://platform.deepseek.com) **без VPN** (или с VPN-страной, где сайт открывается стабильно — Китай/Сингапур иногда помогают, EU VPN у OpenRouter как раз и режут)
+2. Зарегистрируйтесь → **API Keys** → создайте ключ `sk-...`
+3. Пополните баланс на небольшую сумму (расклады очень дешёвые)
+4. В `.env`:
+
+```env
+LLM_BASE_URL=https://api.deepseek.com
+LLM_API_KEY=sk-ваш_ключ
+LLM_MODEL=deepseek-chat
+```
+
+#### Вариант B — полностью бесплатно: Ollama на своём ПК
+
+Интернет-ключ не нужен, модель крутится локально (нужен ПК с ≥8–16 ГБ RAM).
+
+1. Установите [Ollama](https://ollama.com)
+2. В терминале: `ollama pull qwen2.5:7b` (хорошо понимает русский)
+3. В `.env`:
+
+```env
+LLM_BASE_URL=http://127.0.0.1:11434/v1
+LLM_API_KEY=ollama
+LLM_MODEL=qwen2.5:7b
+```
+
+#### Вариант C — OpenRouter
+
+Только если регистрация проходит (другая сеть / без VPN). См. [openrouter.ai/keys](https://openrouter.ai/keys), модель `openrouter/free`.
+
+| Провайдер | URL | Из РФ |
+|-----------|-----|-------|
+| DeepSeek | `https://api.deepseek.com` | обычно да |
+| Ollama (локально) | `http://127.0.0.1:11434/v1` | да, бесплатно |
+| OpenRouter | `https://openrouter.ai/api/v1` | часто блок VPN/RU |
 
 ### 3. Установка и запуск
 
@@ -39,12 +67,12 @@ source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 cp .env.example .env
-# отредактируйте .env: TELEGRAM_BOT_TOKEN и LLM_API_KEY
+# заполните TELEGRAM_BOT_TOKEN и настройки ИИ (вариант A или B)
 
 python bot.py
 ```
 
-После старта напишите боту в Telegram `/start`.
+Напишите боту в Telegram `/start`.
 
 ### 4. Проверка без Telegram
 
@@ -52,29 +80,8 @@ python bot.py
 pytest -q
 ```
 
-## Настройки `.env`
-
-См. `.env.example`. Главное:
-
-- `TELEGRAM_BOT_TOKEN` — токен BotFather
-- `LLM_API_KEY` — ключ провайдера ИИ
-- `LLM_BASE_URL` / `LLM_MODEL` — куда ходить и какая модель
-- `RATE_LIMIT_REQUESTS` / `RATE_LIMIT_WINDOW` — сколько запросов к ИИ на пользователя за окно
-
-## Структура
-
-```
-tarot_bot/
-  bot.py          # точка входа
-  handlers.py     # диалоги Telegram
-  tarot.py        # колода и расклады
-  astro.py        # расчёт натальной карты + геокодинг
-  llm.py          # клиент ИИ
-  config.py       # чтение .env
-```
-
 ## Важно
 
-- Бот должен работать на машине с доступом в интернет (long polling к Telegram + запросы к ИИ).
-- Бесплатные модели на OpenRouter иногда заняты — можно указать несколько через запятую в `LLM_MODEL`, бот попробует по очереди.
-- Это развлекательный/эзотерический инструмент, не замена астрологу-человеку и не медицинский совет.
+- Файл `.env` в git не попадает (см. `.gitignore`). Токены туда — и только туда.
+- Бот должен работать на машине с интернетом (Telegram + API ИИ; для Ollama ИИ-запросы идут на localhost).
+- Это развлекательный инструмент, не замена специалисту.
