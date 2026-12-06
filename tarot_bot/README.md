@@ -21,26 +21,23 @@ Python-бот на [aiogram 3](https://docs.aiogram.dev/). Карты Таро �
 
 OpenRouter часто пишет «регистрация через эту сеть запрещена» при VPN/RU IP. **Не нужен.** Возьмите один из вариантов ниже.
 
-#### Вариант A — DeepSeek (рекомендуется)
+#### Вариант A — Ollama Cloud (удобно, если уже есть ключ на ollama.com)
 
-1. Откройте [platform.deepseek.com](https://platform.deepseek.com) **без VPN** (или с VPN-страной, где сайт открывается стабильно — Китай/Сингапур иногда помогают, EU VPN у OpenRouter как раз и режут)
-2. Зарегистрируйтесь → **API Keys** → создайте ключ `sk-...`
-3. Пополните баланс на небольшую сумму (расклады очень дешёвые)
-4. В `.env`:
+1. Ключ: [ollama.com](https://ollama.com) → Settings → API keys
+2. В файле **`.env`** (не `.env.example`!):
 
 ```env
-LLM_BASE_URL=https://api.deepseek.com
-LLM_API_KEY=sk-ваш_ключ
-LLM_MODEL=deepseek-chat
+LLM_BASE_URL=https://ollama.com/v1
+LLM_API_KEY=ваш_ключ_ollama
+LLM_MODEL=deepseek-v4.1-flash
 ```
 
-#### Вариант B — полностью бесплатно: Ollama на своём ПК
+`LLM_MODEL` — **имя модели**, например `deepseek-v4.1-flash` или `gemma4:31b`. Слово `Ollama` туда писать нельзя.
 
-Интернет-ключ не нужен, модель крутится локально (нужен ПК с ≥8–16 ГБ RAM).
+#### Вариант B — локальный Ollama на ПК (бесплатно)
 
-1. Установите [Ollama](https://ollama.com)
-2. В терминале: `ollama pull qwen2.5:7b` (хорошо понимает русский)
-3. В `.env`:
+1. Установите [Ollama](https://ollama.com) → `ollama pull qwen2.5:7b`
+2. В `.env`:
 
 ```env
 LLM_BASE_URL=http://127.0.0.1:11434/v1
@@ -48,14 +45,21 @@ LLM_API_KEY=ollama
 LLM_MODEL=qwen2.5:7b
 ```
 
-#### Вариант C — OpenRouter
+#### Вариант C — официальный DeepSeek
 
-Только если регистрация проходит (другая сеть / без VPN). См. [openrouter.ai/keys](https://openrouter.ai/keys), модель `openrouter/free`.
+[platform.deepseek.com](https://platform.deepseek.com) → API key, затем:
+
+```env
+LLM_BASE_URL=https://api.deepseek.com
+LLM_API_KEY=sk-...
+LLM_MODEL=deepseek-chat
+```
 
 | Провайдер | URL | Из РФ |
 |-----------|-----|-------|
+| Ollama Cloud | `https://ollama.com/v1` | обычно да |
+| Ollama локально | `http://127.0.0.1:11434/v1` | да, бесплатно |
 | DeepSeek | `https://api.deepseek.com` | обычно да |
-| Ollama (локально) | `http://127.0.0.1:11434/v1` | да, бесплатно |
 | OpenRouter | `https://openrouter.ai/api/v1` | часто блок VPN/RU |
 
 ### 3. Установка и запуск
