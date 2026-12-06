@@ -64,8 +64,10 @@ LLM_MODEL=deepseek-chat
 
 ### 3. Установка и запуск
 
+Нужен **Python 3.9+** (лучше 3.10–3.12). На Mac: `python3 --version`. Если версия старая — `brew install python`.
+
 ```bash
-cd tarot_bot
+cd ~/tarot-bot/tarot_bot
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt

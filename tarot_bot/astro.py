@@ -3,6 +3,8 @@
 ИИ-модель не умеет считать положения планет, поэтому позиции считаются здесь,
 а модели передаётся готовая таблица для интерпретации.
 """
+from __future__ import annotations
+
 import asyncio
 import math
 from dataclasses import dataclass
